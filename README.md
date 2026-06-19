@@ -20,43 +20,44 @@ npm run dev                  # http://localhost:3000
 
 > On WSL with the repo on a Windows mount, run with `WATCHPACK_POLLING=true npm run dev` so hot reload works.
 
-## Build & deploy (self-hosted)
+## Deploy (GitHub Pages — static)
+
+The live site is a **static export** hosted on GitHub Pages at
+`www.niteshgautam.com.np`. Pushing to `main` triggers `.github/workflows/deploy.yml`,
+which builds the export and publishes it — no server to manage.
+
+One-time GitHub setup: **Settings → Pages → Build and deployment → Source = "GitHub
+Actions"**. `public/CNAME` keeps the custom domain; `public/.nojekyll` lets the
+`_next/` assets through.
+
+Build the static site locally (what CI does):
 
 ```bash
-npm run build
-npm run start                # serves on port 3000
+STATIC_EXPORT=true npm run build   # outputs ./out
 ```
-
-Runs as a long-lived Node server (your own host / `niteshgautam.com.np`), which is
-required because content and uploads are written to the filesystem at runtime.
-
-Required environment variables (set in `.env.local` for dev, or your server env in prod):
-
-| Var | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public base URL, used for OG/canonical links |
-| `ADMIN_USERNAME` | Admin login username (secret) |
-| `ADMIN_PASSWORD` | Admin login password (secret) |
-| `ADMIN_SESSION_SECRET` | Long random string for signing the session cookie (`openssl rand -hex 32`) |
-
-> If a value contains `#` or `$`, quote it and escape `$` in `.env`, e.g.
-> `ADMIN_PASSWORD="p@ss#wo\$rd"` — otherwise `#` starts a comment and `$` triggers expansion.
 
 ---
 
-## Content & admin
+## Content & admin (local editing → push)
 
-All site content is editable from a hidden admin at **`/nitesh/admin`** (no link to it
-anywhere; `noindex`). Log in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+Because Pages is static, the admin is a **local-only** tool — it runs under
+`npm run dev` (a real server) but is excluded from the static build (the CI workflow
+removes `src/app/nitesh` before exporting).
 
-- `src/data/content.ts` holds the typed **defaults/seed**.
-- The live content is `data/content.json` (auto-seeded from the defaults on first run,
-  then edited via the admin). It's committed *and* written at runtime, so edits survive
-  restarts. Editing on the server diverges the working tree from git — expected; commit
-  `data/content.json` from the server to back up edits.
-- The admin's structured forms edit every section; **Save** writes the JSON and the site
-  updates immediately. **Reset to original** restores the seed.
-- The Profile tab uploads a new photo / résumé into `public/uploads/` (served live).
+**Editing workflow:**
+1. `npm run dev`, open **`/nitesh/admin`**, log in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`
+   (from `.env.local`).
+2. Edit content / upload a photo or résumé → **Save**. This writes `data/content.json`
+   (and files into `public/uploads/`) on your machine.
+3. `git commit` + `git push` → the GitHub Action rebuilds and deploys (~1–2 min).
+
+- `src/data/content.ts` holds the typed **defaults/seed**; `data/content.json` is the live
+  content baked into the static build. **Reset to original** restores the seed.
+- The admin login vars live only in `.env.local` (git-ignored) and are never needed by the
+  deployed site.
+
+> If a `.env.local` value contains `#` or `$`, quote it and escape `$`, e.g.
+> `ADMIN_PASSWORD="p@ss#wo\$rd"` — otherwise `#` starts a comment and `$` triggers expansion.
 
 ---
 

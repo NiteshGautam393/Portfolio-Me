@@ -4,7 +4,9 @@ import { READING_SECTIONS, type SectionId } from "@/components/os/routing";
 import { getContent } from "@/lib/content-store";
 
 // /portfolio/<section> → the reading surface, deep-linked to one section.
-// Pre-render the known sections; anything else is a 404.
+// Pre-render the known sections; anything else is a 404 (no runtime fallback,
+// required for static export).
+export const dynamicParams = false;
 export function generateStaticParams() {
   return READING_SECTIONS.map((section) => ({ section }));
 }
