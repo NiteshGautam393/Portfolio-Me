@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────
+   HalfPast11 design tokens - "brutalist-sports-poster meets
+   neon nightclub." Near-black ink, warm bone text, one electric
+   voltage accent earned only on interaction, rare UV glow.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --ink: #16160F;
+  --bone: #ECE6D8;
+  --voltage: #E4FF1A;
+  --uv: #9B7DFF;
+  --radius: 2px;
+  --transition: 200ms ease;
+  --ease-slide: cubic-bezier(.22, .61, .36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-body), 'Archivo', system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), 'Anton', sans-serif;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background-color: #2b2b2b; /* black-gray highlight */
+  color: var(--bone); /* selected text in the light bg color, stays legible */
+}
+::-moz-selection {
+  background-color: #2b2b2b;
+  color: var(--bone);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ink);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(236, 230, 216, 0.14);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--voltage);
+}
+
+:focus-visible {
+  outline: 2px solid var(--voltage);
+  outline-offset: 2px;
+}
+
+/* The signature wide-tracked uppercase eyebrow label */
+.label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Filesystem hero - static dotted grid behind the windows ── */
+.fs-grid {
+  background-image:
+    radial-gradient(rgba(236,230,216,0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: -13px -13px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   niteshOS - System 7 chrome. Flat, hard-edged, token-driven.
+   Bone windows on a dithered ink desktop; voltage = active accent.
+   ───────────────────────────────────────────────────────────── */
+
+/* Desktop: solid mid-dark gray. The mountain image is a separate layer
+   below. */
+.os-desktop {
+  background-color: #2e2e2e;
+}
+
+/* Mountain layer - the static image anchored to the bottom. */
+.os-mountains {
+  position: absolute;
+  inset: 0;
+  background: url("/mntn.png") bottom center / 100% auto no-repeat;
+  pointer-events: none;
+}
+
+/* Active title bar: the classic System 7 pinstripe (thin ink lines). */
+.os-pinstripe {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0,
+    var(--ink) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Small raised chrome control (close box / zoom box / grow box). */
+.os-box {
+  border: 1px solid var(--ink);
+  background: var(--bone);
+}
+.os-box:active {
+  background: var(--ink);
+}
+
+/* CRT boot overlay - scanlines + gentle flicker. Reduced-motion users
+   never see the boot (it's skipped), so the animation is safe here. */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.28) 2px,
+    rgba(0, 0, 0, 0.28) 3px
+  );
+  animation: crtFlicker 2.4s steps(40) infinite;
+}
+@keyframes crtFlicker {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+.crt-glow {
+  text-shadow: 0 0 6px rgba(228, 255, 26, 0.6);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Reading view (the non-OS "Portfolio" site) - extras. Scoped with
+   an .rv- prefix so none of this touches the OS chrome.
+   ───────────────────────────────────────────────────────────── */
+
+/* Infinite skill marquee. */
+@keyframes rv-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.rv-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: rv-marquee 59s linear infinite;
+}
+.rv-marquee:hover .rv-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Soft glow blob behind the hero. */
+.rv-glow {
+  background: radial-gradient(closest-side, var(--c, rgba(228, 255, 26, 0.16)), transparent);
+  filter: blur(10px);
+}
+
+/* Fine ink-grid texture for section backdrops. */
+.rv-grid {
+  background-image:
+    linear-gradient(rgba(236, 230, 216, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 230, 216, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Justify the reading view's body copy (paragraphs + list text), but
+   leave headings/short labels alone so they don't letter-spread. */
+.rv-justify p,
+.rv-justify .rv-just {
+  text-align: justify;
+}
+
+/* ── Landing-screen portrait "broadcast feed" ── */
+/* Static CRT scanlines (overlaid, then masked to the silhouette). */
+.rv-crt-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.5) 3px
+  );
+}
+/* A bright band that sweeps down the figure like a scanning beam. */
+.rv-scan-sweep {
+  background: linear-gradient(
+    to bottom,
+    transparent 42%,
+    var(--beam, rgba(228, 255, 26, 0.55)) 50%,
+    transparent 58%
+  );
+  background-size: 100% 260%;
+  animation: rv-sweep 4.8s linear infinite;
+}
+@keyframes rv-sweep {
+  0%   { background-position: 0 -130%; }
+  100% { background-position: 0 230%; }
+}
+/* Gentle CRT flicker on the whole feed. */
+.rv-feed-flicker { animation: rv-feed-flicker 3.2s steps(30) infinite; }
+@keyframes rv-feed-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 0.94; }
+  50% { opacity: 1; }
+  93% { opacity: 0.97; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-marquee-track { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.DS_Store
+.env*.local
+*.log
+tsconfig.tsbuildinfo
+.claude/
+# Holding pen for unused files pending deletion — never deployed.
+remains/
